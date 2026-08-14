@@ -1,0 +1,9 @@
+import {demoUsers} from '../data/mockData'; import {User} from '../types'; import apiClient from '../api/client';
+export const USE_MOCK=true;
+const localUsers=():User[]=>{try{return [...demoUsers,...JSON.parse(localStorage.getItem('app_users')||'[]')]}catch{return demoUsers}};
+export function getUsers(){return localUsers()}
+function localLogin(email:string,password:string){const u=localUsers().find(x=>x.email===email&&x.password===password);if(!u)return false;localStorage.setItem('auth_token',JSON.stringify({email:u.email,role:u.role,name:u.name}));return true}
+function localSignup(name:string,email:string,password:string){if(localUsers().some(u=>u.email===email))return null;const u:User={id:crypto.randomUUID(),name,email,password,role:'user',active:true};const all=JSON.parse(localStorage.getItem('app_users')||'[]');localStorage.setItem('app_users',JSON.stringify([...all,u]));localStorage.setItem('auth_token',JSON.stringify({email,role:u.role,name}));return u}
+export async function login(email:string,password:string){if(USE_MOCK)return localLogin(email,password);const res=await apiClient.post('/api/v1/auth/login',{email,password});localStorage.setItem('auth_token',JSON.stringify(res.data));return true}
+export async function signup(name:string,email:string,password:string){if(USE_MOCK)return localSignup(name,email,password);const res=await apiClient.post('/api/v1/auth/signup',{name,email,password});localStorage.setItem('auth_token',JSON.stringify(res.data));return res.data}
+export function logout(){localStorage.removeItem('auth_token')} export function currentUser(){try{return JSON.parse(localStorage.getItem('auth_token')||'null')}catch{return null}} export function currentRole(){return currentUser()?.role??null} export function isAuthenticated(){return !!localStorage.getItem('auth_token')}

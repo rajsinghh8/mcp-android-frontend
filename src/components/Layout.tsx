@@ -1,0 +1,1 @@
+import {Outlet} from 'react-router-dom';import Sidebar from './Sidebar';import TopBar from './TopBar';export default function Layout(){return <div><Sidebar/><main className="min-h-screen lg:pl-64"><TopBar/><div className="mx-auto max-w-[1440px] p-5 lg:p-8"><Outlet/></div></main></div>}
